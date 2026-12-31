@@ -4,9 +4,9 @@ Set up the ARM target once with `mise run setup-arm`. Node and chessops are deve
 
 ## Checks by change
 
-Run `mise run check` after changes and add the applicable checks below. The main task covers Python host tests, formatting, the default library tests, color library compilation, workspace Clippy and tests with all features, and short parity. It does not run the other tasks in this table.
+Run `mise run check` after changes and add the applicable checks below. The main task covers Python linting, type checks and host tests, workflow linting, formatting, the default library tests, color library compilation, workspace Clippy and tests with all features, and short parity. It does not run the other tasks in this table.
 
-`mise run check-all` includes `check`, color-only library tests, `check-arm`,
+`mise run check-all` includes `check`, `check-deps` (requires network access for Rust advisories), color-only library tests, `check-arm`,
 `check-targets`, the Worker, site and origin checks, sign-in staging and long
 parity. Run `mise run verify-packages` separately for linked packages. Neither
 task deploys a build or requires a reader. Performance measurements and physical

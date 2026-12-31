@@ -5,6 +5,9 @@ python = "3.15.3"
 zig = "0.17.1"
 prettier = "3.9.10"
 ruff = "0.17.8"
+"npm:pyright" = "1.1.414"
+actionlint = "1.7.12"
+cargo-deny = "0.22.3"
 
 [env]
 LICHESS_INK_AUTH_ORIGIN = "{{ env.LICHESS_INK_AUTH_ORIGIN | default(value='https://lichess-ink-auth.jblsp.workers.dev') }}"
@@ -44,6 +47,7 @@ run = "cargo test --workspace --all-features"
 description = "Format Rust, Python and web sources"
 run = [
     "cargo fmt --all",
+    "ruff check --select I --fix tools",
     "ruff format tools",
     'prettier --write "{{vars.prettier_sources}}"',
 ]
@@ -56,9 +60,22 @@ run = [
     'prettier --check "{{vars.prettier_sources}}"',
 ]
 
+[tasks.lint]
+description = "Lint Python and GitHub Actions and type-check host tools"
+run = [
+    "ruff check tools",
+    "pyright tools",
+    "actionlint",
+]
+
+[tasks.check-deps]
+description = "Check locked Rust dependencies against current advisories and project policy"
+run = "cargo deny --locked check advisories licenses sources"
+
 [tasks.check]
 run = [
     { task = "check-fmt" },
+    { task = "lint" },
     "python -B -m unittest discover -s tools",
     "cargo test --locked --lib --no-default-features",
     "cargo check --locked --lib --no-default-features --features color",
@@ -71,6 +88,7 @@ run = [
 description = "Run all host checks, isolated ARM checks and long parity without packaging"
 run = [
     { task = "check" },
+    { task = "check-deps" },
     "cargo test --locked --lib --no-default-features --features color",
     { task = "check-arm" },
     { task = "check-targets" },
