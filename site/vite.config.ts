@@ -1,5 +1,5 @@
 import {defineConfig} from "vite";
-import {authOrigin} from "../auth/origin.mjs";
+import {authOrigin} from "../auth/origin.ts";
 
 const value = authOrigin(process.env.LICHESS_INK_AUTH_ORIGIN);
 

@@ -6,7 +6,7 @@ on:
     paths:
       - 'site/**'
       - 'mise.toml'
-      - 'auth/origin.mjs'
+      - 'auth/origin.ts'
       - 'LICENSE'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

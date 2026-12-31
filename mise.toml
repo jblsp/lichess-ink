@@ -118,7 +118,7 @@ run = "npm test --prefix auth"
 [tasks.deploy-auth]
 dir = "auth"
 run = [
-    "node origin.mjs",
+    "node origin.ts",
     'npx wrangler deploy --var "RELAY_ORIGIN:$LICHESS_INK_AUTH_ORIGIN"',
 ]
 

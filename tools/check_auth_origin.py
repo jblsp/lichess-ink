@@ -41,7 +41,7 @@ def check_invalid(command: list[str]) -> None:
 
 def main() -> None:
     check_invalid(APP)
-    check_invalid(["node", "auth/origin.mjs"])
+    check_invalid(["node", "auth/origin.ts"])
     env = os.environ.copy()
     env.pop(KEY, None)
     subprocess.run([*CHECK, "--no-default-features", "--lib"], cwd=ROOT, env=env, check=True)

@@ -1,12 +1,18 @@
 {
   "private": true,
+  "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "test": "node --test *.test.mjs"
+    "test": "tsc && node --test *.test.ts"
   },
-  "overrides": { "ws@8.23.1": "8.23.4" },
+  "overrides": {
+    "ws@8.23.1": "8.23.4"
+  },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "26.6.12",
     "miniflare": "^5.20261217.1",
+    "typescript": "7.1.2",
     "wrangler": "^4.177.0"
   }
 }
