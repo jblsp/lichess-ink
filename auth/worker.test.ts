@@ -99,7 +99,7 @@ test("pairing and browser requests distinguish invalid, oversized and rate-limit
     },
   };
   for (const path of ["/pairings", "/start"]) {
-    const post = (body: BodyInit | undefined) =>
+    const post = (body: BodyInit | null) =>
       route(
         new Request(relay + path, {
           method: "POST",
@@ -109,7 +109,7 @@ test("pairing and browser requests distinguish invalid, oversized and rate-limit
         env,
       );
     for (const body of [
-      undefined,
+      null,
       "{",
       "null",
       new Uint8Array([0xff]),

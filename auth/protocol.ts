@@ -209,11 +209,11 @@ export async function route(request: Request, env: Env) {
 
     if (method === "GET" && url.pathname === "/oauth/callback") {
       const state = url.searchParams.get("state") ?? "";
-      const [pairing, nonce, extra] = state.split(".");
+      const [pairing = "", nonce = "", extra] = state.split(".");
       if (
         extra !== undefined ||
         !USER_CODE.test(pairing) ||
-        !BASE64URL.test(nonce ?? "")
+        !BASE64URL.test(nonce)
       ) {
         return page(
           400,
@@ -260,18 +260,18 @@ export async function route(request: Request, env: Env) {
       );
     }
 
-    const match = /^\/pairings\/([0-9A-Z]{10})$/.exec(url.pathname);
+    const pairing = /^\/pairings\/([0-9A-Z]{10})$/.exec(url.pathname)?.[1];
     if (
-      match &&
-      USER_CODE.test(match[1]) &&
+      pairing &&
+      USER_CODE.test(pairing) &&
       (method === "POST" || method === "DELETE")
     ) {
-      const auth = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(
+      const secret = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(
         request.headers.get("Authorization") ?? "",
-      );
-      if (!auth) return json(401, { error: "unauthorized" });
-      const digest = await hash(auth[1]);
-      const [status, result] = await binding(env, match[1]).claim(
+      )?.[1];
+      if (!secret) return json(401, { error: "unauthorized" });
+      const digest = await hash(secret);
+      const [status, result] = await binding(env, pairing).claim(
         digest,
         method === "DELETE",
       );
