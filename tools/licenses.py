@@ -41,18 +41,30 @@ def notices(dependencies: list[Path]) -> str:
     include("Pyrrhic", pyrrhic / "LICENSE")
     header = (pyrrhic / "tbprobe.h").read_text().split("*/", 1)[0]
     sections[header + "*/"] = ["Pyrrhic tablebases"]
-    include("Stockfish © 2004-2026 The Stockfish developers", engines.ensure_source("stockfish") / "AUTHORS")
+    include(
+        "Stockfish © 2004-2026 The Stockfish developers",
+        engines.ensure_source("stockfish") / "AUTHORS",
+    )
     zig = Path(shutil.which("zig") or "zig").resolve().parent
-    for name in ("LICENSE", "lib/libc/musl/COPYRIGHT", "lib/libcxx/LICENSE.TXT",
-                 "lib/libcxxabi/LICENSE.TXT", "lib/libunwind/LICENSE.TXT"):
+    for name in (
+        "LICENSE",
+        "lib/libc/musl/COPYRIGHT",
+        "lib/libcxx/LICENSE.TXT",
+        "lib/libcxxabi/LICENSE.TXT",
+        "lib/libunwind/LICENSE.TXT",
+    ):
         include(f"Zig / {name}", zig / name)
 
     include("Rust standard library", ROOT / "tools/kobo/LICENSE-RUST.txt")
     for root in dependencies:
         package = tomllib.loads((root / "Cargo.toml").read_text())["package"]
         label = f"{package['name']} {package['version']} ({package['license']})"
-        files = sorted(p for p in root.rglob("*") if p.is_file() and
-                       p.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "COPYRIGHT")))
+        files = sorted(
+            p
+            for p in root.rglob("*")
+            if p.is_file()
+            and p.name.upper().startswith(("LICENSE", "COPYING", "NOTICE", "COPYRIGHT"))
+        )
         if not files and package["license"] == "GPL-3.0-or-later":
             include(label, ROOT / "LICENSE")
         elif not files:
@@ -60,19 +72,32 @@ def notices(dependencies: list[Path]) -> str:
         for path in files:
             include(f"{label} / {path.relative_to(root)}", path)
 
-    return "Source and build instructions: https://github.com/jblsp/lichess-ink/releases\n" + "".join(
-        f"\n{'=' * 64}\n{'\n'.join(labels)}\n\n{text}\n" for text, labels in sections.items()
+    return (
+        "Source and build instructions: https://github.com/jblsp/lichess-ink/releases\n"
+        + "".join(
+            f"\n{'=' * 64}\n{'\n'.join(labels)}\n\n{text}\n"
+            for text, labels in sections.items()
+        )
     )
 
 
 def source_archive(destination: Path, dependencies: list[Path]) -> None:
-    tracked = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True,
-                             capture_output=True, text=True).stdout
-    with ZipFile(destination, "w", compression=ZIP_DEFLATED, strict_timestamps=False) as archive:
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True, text=True
+    ).stdout
+    with ZipFile(
+        destination, "w", compression=ZIP_DEFLATED, strict_timestamps=False
+    ) as archive:
         for name in tracked.rstrip("\0").split("\0"):
             archive.write(ROOT / name, name)
-        for root in [engines.ensure_source(name) for name in engines.PINS] + dependencies:
-            base = root.relative_to(ROOT) if root.parent == engines.SOURCE_ROOT else Path("crates") / root.name
+        for root in [
+            engines.ensure_source(name) for name in engines.PINS
+        ] + dependencies:
+            base = (
+                root.relative_to(ROOT)
+                if root.parent == engines.SOURCE_ROOT
+                else Path("crates") / root.name
+            )
             for path in sorted(root.rglob("*")):
                 if path.is_file() and path.name != ".cargo-ok":
                     archive.write(path, base / path.relative_to(root))

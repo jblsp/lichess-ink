@@ -27,7 +27,10 @@ PINS = {
         "https://github.com/official-clockwork/Clockwork.git",
         "a18f9585c7765c9b56716099de096a7978d2d1f8",
     ),
-    "lps": ("https://github.com/87flowers/lps.git", "392ee574034b89739928de528e41ed4cab9482e8"),
+    "lps": (
+        "https://github.com/87flowers/lps.git",
+        "392ee574034b89739928de528e41ed4cab9482e8",
+    ),
     "stockfish": (
         "https://github.com/official-stockfish/Stockfish.git",
         "edb0d9db6731067ec50ce619ff372b463bc4dd5d",
@@ -45,7 +48,9 @@ BINARIES = {
 }
 
 
-def run(command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None) -> None:
+def run(
+    command: list[str], cwd: Path | None = None, env: dict[str, str] | None = None
+) -> None:
     subprocess.run(command, cwd=cwd, env=env, check=True)
 
 
@@ -95,7 +100,15 @@ def checkout(work: Path, name: str, url: str, commit: str) -> None:
 def apply_patch(source: Path, patch_name: str) -> None:
     patch = PATCHES / patch_name
     run(
-        ["patch", "-p1", "--batch", "--forward", "--no-backup-if-mismatch", "-i", str(patch)],
+        [
+            "patch",
+            "-p1",
+            "--batch",
+            "--forward",
+            "--no-backup-if-mismatch",
+            "-i",
+            str(patch),
+        ],
         cwd=source,
     )
 
@@ -118,7 +131,10 @@ def cache_net() -> Path:
     )
     with TemporaryDirectory(dir=CACHE) as scratch:
         download = Path(scratch) / name
-        with urllib.request.urlopen(request, timeout=120) as response, download.open("wb") as output:
+        with (
+            urllib.request.urlopen(request, timeout=120) as response,
+            download.open("wb") as output,
+        ):
             shutil.copyfileobj(response, output)
         actual = file_hash(download)
         if actual != expected:
@@ -149,7 +165,9 @@ def host_arch(system: str, machine: str) -> str:
 def clockwork_sources(source: Path) -> list[str]:
     cmake = (source / "CMakeLists.txt").read_text()
     block = cmake.split("set(srcs", 1)[1].split(")", 1)[0]
-    sources = [line.strip() for line in block.splitlines() if line.strip().endswith(".cpp")]
+    sources = [
+        line.strip() for line in block.splitlines() if line.strip().endswith(".cpp")
+    ]
     sources.extend(["src/main.cpp", "vendor/Pyrrhic/tbprobe.cpp"])
     return sources
 
@@ -246,14 +264,31 @@ def cache_key(target: str) -> str:
     # The script covers all fixed compiler/linker flags and generated sources.
     # Include external flags read by Make, the compiler and the SDK as well.
     flags = (
-        "CPPFLAGS", "CFLAGS", "CXXFLAGS", "LDFLAGS", "EXTRACXXFLAGS", "EXTRALDFLAGS",
-        "MAKEFLAGS", "SDKROOT", "MACOSX_DEPLOYMENT_TARGET", "CPATH",
-        "CPLUS_INCLUDE_PATH", "LIBRARY_PATH", "SOURCE_DATE_EPOCH",
+        "CPPFLAGS",
+        "CFLAGS",
+        "CXXFLAGS",
+        "LDFLAGS",
+        "EXTRACXXFLAGS",
+        "EXTRALDFLAGS",
+        "MAKEFLAGS",
+        "SDKROOT",
+        "MACOSX_DEPLOYMENT_TARGET",
+        "CPATH",
+        "CPLUS_INCLUDE_PATH",
+        "LIBRARY_PATH",
+        "SOURCE_DATE_EPOCH",
     )
     inputs = (
-        target, sys.platform, platform.machine(), PINS, STOCKFISH_NET,
-        file_hash(Path(__file__), PATCHES / "clockwork-armv7.patch",
-                  PATCHES / "stockfish-19-smallnet.patch"),
+        target,
+        sys.platform,
+        platform.machine(),
+        PINS,
+        STOCKFISH_NET,
+        file_hash(
+            Path(__file__),
+            PATCHES / "clockwork-armv7.patch",
+            PATCHES / "stockfish-19-smallnet.patch",
+        ),
         tool_identity([*compiler_for(target), "--version"]),
         tool_identity(["make", "--version"]),
         tool_identity(["zig", "version"]) if target == "kobo" else None,
@@ -290,8 +325,11 @@ def build(target: str) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     with (OUTPUT_ROOT / ".build.lock").open("a+b") as lock:
         lock_cache(lock)
-        if (stamp.is_file() and stamp.read_text().strip() == expected
-                and all((out / name).is_file() for name in BINARIES.values())):
+        if (
+            stamp.is_file()
+            and stamp.read_text().strip() == expected
+            and all((out / name).is_file() for name in BINARIES.values())
+        ):
             return out
 
         with TemporaryDirectory(dir=OUTPUT_ROOT, prefix=f".{target}-") as scratch:

@@ -30,7 +30,10 @@ ARCHIVE = f"lichess-ink-generic-linux-{TARGET.split('-')[0]}.zip"
 # Separate Cargo outputs too: both profiles produce a binary named kobo.
 BUILDS = {
     "libra2": (ROOT / "target/libra2-build", STAGE),
-    "generic-linux": (ROOT / "target/generic-linux-build", ROOT / "target/generic-linux"),
+    "generic-linux": (
+        ROOT / "target/generic-linux-build",
+        ROOT / "target/generic-linux",
+    ),
 }
 
 
@@ -54,15 +57,25 @@ def check_targets() -> None:
     # Keep development and preview features out of both host and ARM checks.
     for device, (target_dir, _) in BUILDS.items():
         options = [
-            "--locked", "--no-default-features", "--features", device,
-            "--bin", "kobo", "--target-dir", target_dir,
+            "--locked",
+            "--no-default-features",
+            "--features",
+            device,
+            "--bin",
+            "kobo",
+            "--target-dir",
+            target_dir,
         ]
         subprocess.run(
-            ["cargo", "check", *options, "--target", TARGET], cwd=ROOT, env=arm_env(), check=True,
+            ["cargo", "check", *options, "--target", TARGET],
+            cwd=ROOT,
+            env=arm_env(),
+            check=True,
         )
         subprocess.run(
             ["cargo", "test", "--lib", "--test", "reader_diagnostics", *options],
-            cwd=ROOT, check=True,
+            cwd=ROOT,
+            check=True,
         )
 
 
@@ -75,24 +88,43 @@ def build(device: str, *, release: bool = False, with_source: bool = False) -> N
     engine_output = engines.build("kobo")
     cargo = subprocess.run(
         [
-            "cargo", "build", "--message-format=json-render-diagnostics", "--locked",
-            "--profile", PROFILE, "--no-default-features",
-            "--features", features, "--bin", "kobo", "--target", TARGET,
-            "--target-dir", target_dir,
+            "cargo",
+            "build",
+            "--message-format=json-render-diagnostics",
+            "--locked",
+            "--profile",
+            PROFILE,
+            "--no-default-features",
+            "--features",
+            features,
+            "--bin",
+            "kobo",
+            "--target",
+            TARGET,
+            "--target-dir",
+            target_dir,
         ],
-        cwd=ROOT, env=arm_env(), check=True, stdout=subprocess.PIPE, text=True,
+        cwd=ROOT,
+        env=arm_env(),
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
     )
     dependencies = licenses.crates(cargo.stdout)
     libdir, sysroot = subprocess.run(
         ["rustc", "--print", "target-libdir", "--print", "sysroot"],
-        capture_output=True, text=True, check=True,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.splitlines()
     objcopy = Path(libdir).parent / "bin/rust-objcopy"
     env = os.environ.copy()
     if sys.platform.startswith("linux"):
         # Invoking rust-objcopy directly bypasses rustup's libLLVM search path.
         previous = env.get("LD_LIBRARY_PATH")
-        env["LD_LIBRARY_PATH"] = str(Path(sysroot) / "lib") + (os.pathsep + previous if previous else "")
+        env["LD_LIBRARY_PATH"] = str(Path(sysroot) / "lib") + (
+            os.pathsep + previous if previous else ""
+        )
     with TemporaryDirectory(dir=destination.parent) as work:
         stage = Path(work) / "kobo"
         (stage / APP.parent).mkdir(parents=True)
@@ -100,8 +132,14 @@ def build(device: str, *, release: bool = False, with_source: bool = False) -> N
         (stage / ENGINES).mkdir(parents=True)
         # Keep symbols in the host artifacts for diagnostics.
         for path in BINARIES:
-            source = target_dir / TARGET / PROFILE / APP.name if path == APP else engine_output / path.name
-            subprocess.run([objcopy, "--strip-all", source, stage / path], env=env, check=True)
+            source = (
+                target_dir / TARGET / PROFILE / APP.name
+                if path == APP
+                else engine_output / path.name
+            )
+            subprocess.run(
+                [objcopy, "--strip-all", source, stage / path], env=env, check=True
+            )
         shutil.copy(ROOT / "tools/kobo/launch.sh", stage / LAUNCHER)
         shutil.copy(ROOT / "tools/kobo/nickelmenu.conf", stage / MENU)
         (stage / NOTICES.parent).mkdir()
@@ -134,21 +172,30 @@ def static_arm_binary(path: Path) -> bool:
     with path.open("rb") as binary:
         header = binary.read(52)
         kind, machine, _, entry, table, _, abi, _, stride, count = struct.unpack_from(
-            "<HHIIIIIHHH", header, 16,
+            "<HHIIIIIHHH",
+            header,
+            16,
         )
         if (
-            header[:7] != b"\x7fELF\x01\x01\x01" or kind != 2 or machine != 40  # ET_EXEC, EM_ARM
+            header[:7] != b"\x7fELF\x01\x01\x01"
+            or kind != 2
+            or machine != 40  # ET_EXEC, EM_ARM
             or abi & 0xFF000600 != 0x05000400  # EABI5, hard-float
-            or stride != 32 or table + count * stride > size
+            or stride != 32
+            or table + count * stride > size
         ):
             return False
         binary.seek(table)
         executable = False
         for _ in range(count):
-            kind, offset, address, _, length, _, flags, _ = struct.unpack("<8I", binary.read(stride))
+            kind, offset, address, _, length, _, flags, _ = struct.unpack(
+                "<8I", binary.read(stride)
+            )
             if kind in (2, 3) or offset + length > size:  # PT_DYNAMIC or PT_INTERP
                 return False
-            if kind == 1 and flags & 1 and address <= entry < address + length:  # PT_LOAD, PF_X
+            if (
+                kind == 1 and flags & 1 and address <= entry < address + length
+            ):  # PT_LOAD, PF_X
                 executable = True
         return executable
 
@@ -157,11 +204,14 @@ def verify_stage(device: str, stage: Path | None = None) -> None:
     if stage is None:
         _, stage = BUILDS[device]
     files = {
-        path.relative_to(stage) for path in stage.rglob("*")
+        path.relative_to(stage)
+        for path in stage.rglob("*")
         if path.is_symlink() or not path.is_dir()
     }
     if files != set(FILES):
-        raise SystemExit(f"{device}: missing or unexpected staged files: {files ^ set(FILES)}")
+        raise SystemExit(
+            f"{device}: missing or unexpected staged files: {files ^ set(FILES)}"
+        )
     print(f"Checking {device} package")
     for path in FILES:
         item = stage / path
@@ -169,10 +219,15 @@ def verify_stage(device: str, stage: Path | None = None) -> None:
             raise SystemExit(f"{device}: invalid staged file {path}")
         if path in BINARIES:
             if not static_arm_binary(item):
-                raise SystemExit(f"{device}: expected a static ARM hard-float executable at {path}")
+                raise SystemExit(
+                    f"{device}: expected a static ARM hard-float executable at {path}"
+                )
         elif path == NOTICES:
             text = item.read_text()
-            if not all(name in text for name in ("Lichess Ink", "Clockwork", "Stockfish", "shakmaty")):
+            if not all(
+                name in text
+                for name in ("Lichess Ink", "Clockwork", "Stockfish", "shakmaty")
+            ):
                 raise SystemExit(f"{device}: incomplete notices")
         else:
             source = "launch.sh" if path == LAUNCHER else "nickelmenu.conf"
@@ -255,14 +310,22 @@ def main() -> None:
     commands.add_parser("verify")
     commands.add_parser("release").add_argument("--binary-only", action="store_true")
     deploy = commands.add_parser("deploy")
-    deploy.add_argument("mount", nargs="?", type=Path, default=os.getenv("KOBO_MOUNT") or None)
+    deploy.add_argument(
+        "mount", nargs="?", type=Path, default=os.getenv("KOBO_MOUNT") or None
+    )
     args = parser.parse_args()
     if args.command == "check":
         check_targets()
         return
     if args.command == "release":
-        version = tomllib.loads((ROOT / "app/Cargo.toml").read_text())["package"]["version"]
-        tag = os.environ["GITHUB_REF_NAME"] if os.getenv("GITHUB_REF_TYPE") == "tag" else None
+        version = tomllib.loads((ROOT / "app/Cargo.toml").read_text())["package"][
+            "version"
+        ]
+        tag = (
+            os.environ["GITHUB_REF_NAME"]
+            if os.getenv("GITHUB_REF_TYPE") == "tag"
+            else None
+        )
         check_release_version(version, tag)
         build("generic-linux", release=True, with_source=not args.binary_only)
         return

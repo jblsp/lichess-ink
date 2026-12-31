@@ -42,8 +42,10 @@ class DeploymentTests(unittest.TestCase):
         manifest = crate / "Cargo.toml"
         manifest.write_text("[package]")
         os.utime(manifest, (0, 0))
-        messages = "\n".join(json.dumps({"reason": "compiler-artifact", "manifest_path": str(path)})
-                             for path in [kobo.ROOT / "app/Cargo.toml", manifest, manifest])
+        messages = "\n".join(
+            json.dumps({"reason": "compiler-artifact", "manifest_path": str(path)})
+            for path in [kobo.ROOT / "app/Cargo.toml", manifest, manifest]
+        )
         dependencies = kobo.licenses.crates(messages)
         self.assertEqual(dependencies, [crate])
         engine = self.root / "target/engines/sources/test"
@@ -59,22 +61,45 @@ class DeploymentTests(unittest.TestCase):
             patch.object(kobo.engines, "PINS", {"test": "pin"}),
             patch.object(kobo.engines, "ensure_source", return_value=engine),
             patch.object(kobo.engines, "cache_net", return_value=net),
-            patch.object(kobo.subprocess, "run", return_value=subprocess.CompletedProcess(
-                [], 0, stdout="Cargo.lock\0")),
+            patch.object(
+                kobo.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 0, stdout="Cargo.lock\0"),
+            ),
         ):
             kobo.licenses.source_archive(archive, dependencies)
         with ZipFile(archive) as package:
-            self.assertCountEqual(package.namelist(), [
-                "Cargo.lock", "target/engines/sources/test/.commit", "network.nnue",
-                "crates/example-1.0/Cargo.toml",
-            ])
+            self.assertCountEqual(
+                package.namelist(),
+                [
+                    "Cargo.lock",
+                    "target/engines/sources/test/.commit",
+                    "network.nnue",
+                    "crates/example-1.0/Cargo.toml",
+                ],
+            )
 
     def test_device_features_are_resolved_independently(self) -> None:
         for device in kobo.BUILDS:
             result = subprocess.run(
-                ["cargo", "tree", "--locked", "--depth", "0", "--edges", "normal",
-                 "--format", "{f}", "--no-default-features", "--features", device],
-                cwd=kobo.ROOT, capture_output=True, text=True, check=True,
+                [
+                    "cargo",
+                    "tree",
+                    "--locked",
+                    "--depth",
+                    "0",
+                    "--edges",
+                    "normal",
+                    "--format",
+                    "{f}",
+                    "--no-default-features",
+                    "--features",
+                    device,
+                ],
+                cwd=kobo.ROOT,
+                capture_output=True,
+                text=True,
+                check=True,
             )
             features = set(result.stdout.strip().split(","))
             self.assertTrue({"kobo", "network", "local-engine"} <= features)
@@ -82,11 +107,14 @@ class DeploymentTests(unittest.TestCase):
             self.assertFalse({"preview", "development"} & features)
 
     def test_non_development_checks_use_separate_features_and_arm_tools(self) -> None:
-        with patch.dict(os.environ, clear=True), patch.object(kobo.subprocess, "run") as run:
+        with (
+            patch.dict(os.environ, clear=True),
+            patch.object(kobo.subprocess, "run") as run,
+        ):
             kobo.check_targets()
         self.assertEqual(len(run.call_args_list), 2 * len(kobo.BUILDS))
         for index, (device, (target_dir, _)) in enumerate(kobo.BUILDS.items()):
-            arm, host = run.call_args_list[2 * index:2 * index + 2]
+            arm, host = run.call_args_list[2 * index : 2 * index + 2]
             for call in (arm, host):
                 args = call.args[0]
                 self.assertIn("--locked", args)
@@ -96,24 +124,51 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(args[args.index("--bin") + 1], "kobo")
             self.assertEqual(arm.args[0][1], "check")
             self.assertIn(kobo.TARGET, arm.args[0])
-            self.assertEqual(arm.kwargs["env"][f"CC_{kobo.TARGET}"], "zig cc -target arm-linux-musleabihf")
+            self.assertEqual(
+                arm.kwargs["env"][f"CC_{kobo.TARGET}"],
+                "zig cc -target arm-linux-musleabihf",
+            )
             self.assertEqual(arm.kwargs["env"]["CRATE_CC_NO_DEFAULTS"], "1")
             self.assertEqual(host.args[0][1], "test")
-            self.assertEqual(host.args[0][host.args[0].index("--test") + 1], "reader_diagnostics")
+            self.assertEqual(
+                host.args[0][host.args[0].index("--test") + 1], "reader_diagnostics"
+            )
             self.assertNotIn("--target", host.args[0])
             self.assertNotIn("env", host.kwargs)
 
-    def test_verify_rejects_wrong_architecture_stale_archive_and_extra_files(self) -> None:
-        header = bytearray(struct.pack(
-            "<16sHHIIIIIHHHHHH", b"\x7fELF\x01\x01\x01", 2, 40, 1, 84, 52, 0,
-            0x05000400, 52, 32, 1, 0, 0, 0,
-        ))
+    def test_verify_rejects_wrong_architecture_stale_archive_and_extra_files(
+        self,
+    ) -> None:
+        header = bytearray(
+            struct.pack(
+                "<16sHHIIIIIHHHHHH",
+                b"\x7fELF\x01\x01\x01",
+                2,
+                40,
+                1,
+                84,
+                52,
+                0,
+                0x05000400,
+                52,
+                32,
+                1,
+                0,
+                0,
+                0,
+            )
+        )
         header += struct.pack("<8I", 1, 0, 0, 0, 88, 88, 5, 4) + b"code"
         for path in kobo.BINARIES:
             (self.stage / path).write_bytes(header)
             (self.stage / path).chmod(0o755)
-        for path, name in ((kobo.LAUNCHER, "launch.sh"), (kobo.MENU, "nickelmenu.conf")):
-            (self.stage / path).write_bytes((kobo.ROOT / "tools/kobo" / name).read_bytes())
+        for path, name in (
+            (kobo.LAUNCHER, "launch.sh"),
+            (kobo.MENU, "nickelmenu.conf"),
+        ):
+            (self.stage / path).write_bytes(
+                (kobo.ROOT / "tools/kobo" / name).read_bytes()
+            )
         (self.stage / kobo.NOTICES).write_text(NOTICES)
         with ZipFile(self.root / kobo.ARCHIVE, "w") as package:
             for path in kobo.FILES:
@@ -136,8 +191,13 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "unexpected staged"):
                 kobo.verify_stage("generic-linux")
 
-    def test_build_profiles_stage_separately_and_strip_only_transfer_copies(self) -> None:
-        builds = {name: (self.root / f"cargo-{name}", self.root / name) for name in kobo.BUILDS}
+    def test_build_profiles_stage_separately_and_strip_only_transfer_copies(
+        self,
+    ) -> None:
+        builds = {
+            name: (self.root / f"cargo-{name}", self.root / name)
+            for name in kobo.BUILDS
+        }
         for paths in zip(*kobo.BUILDS.values()):
             self.assertEqual(len(set(paths)), len(kobo.BUILDS))
         self.assertEqual(kobo.BUILDS["libra2"][1], kobo.STAGE)
@@ -149,14 +209,22 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(args[args.index("--features") + 1], expected_features)
                 self.assertEqual(args[-1], builds[device][0])
             elif args[0] != "rustc":
-                self.assertEqual(args[0], Path("/rust/lib/rustlib/host/bin/rust-objcopy"))
-                self.assertEqual(kwargs["env"]["LD_LIBRARY_PATH"], "/rust/lib:/existing")
+                self.assertEqual(
+                    args[0], Path("/rust/lib/rustlib/host/bin/rust-objcopy")
+                )
+                self.assertEqual(
+                    kwargs["env"]["LD_LIBRARY_PATH"], "/rust/lib:/existing"
+                )
                 self.assertEqual(args[1], "--strip-all")
                 if args[3].name == kobo.APP.name:
-                    self.assertEqual(args[2], builds[device][0] / kobo.TARGET / "reader/kobo")
+                    self.assertEqual(
+                        args[2], builds[device][0] / kobo.TARGET / "reader/kobo"
+                    )
                 self.assertNotEqual(args[2], args[3])
                 args[3].write_text(device)
-            return subprocess.CompletedProcess(args, 0, stdout="/rust/lib/rustlib/host/lib\n/rust\n")
+            return subprocess.CompletedProcess(
+                args, 0, stdout="/rust/lib/rustlib/host/lib\n/rust\n"
+            )
 
         with (
             patch.dict(kobo.BUILDS, builds),
@@ -178,7 +246,9 @@ class DeploymentTests(unittest.TestCase):
         with ZipFile(self.root / "lichess-ink-generic-linux-armv7.zip") as package:
             source_archive.assert_not_called()
             self.assertEqual(package.read(str(kobo.NOTICES)), NOTICES.encode())
-            self.assertCountEqual(package.namelist(), [str(path) for path in kobo.FILES])
+            self.assertCountEqual(
+                package.namelist(), [str(path) for path in kobo.FILES]
+            )
             self.assertEqual(package.read(str(kobo.APP)), b"generic-linux")
         for device, (_, stage) in builds.items():
             for path in kobo.BINARIES:
@@ -212,13 +282,18 @@ class DeploymentTests(unittest.TestCase):
         old_engine = self.mount / kobo.ENGINES / kobo.ENGINE_NAMES[0]
         old_engine.parent.mkdir(parents=True)
         old_engine.write_bytes(b"old engine")
-        keep = [app.parent / name for name in ("launch.log", "previous.log", "settings.toml")]
+        keep = [
+            app.parent / name
+            for name in ("launch.log", "previous.log", "settings.toml")
+        ]
         keep.append(menu.parent / "other-entry")
         for path in keep:
             path.write_bytes(b"preserve")
         kobo.install(self.stage, self.mount)
         for path in kobo.FILES:
-            self.assertEqual((self.mount / path).read_bytes(), (self.stage / path).read_bytes())
+            self.assertEqual(
+                (self.mount / path).read_bytes(), (self.stage / path).read_bytes()
+            )
         for path in keep:
             self.assertEqual(path.read_bytes(), b"preserve")
 
@@ -235,9 +310,13 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(app.read_bytes(), b"old app")
                 staged.touch()
 
-    def test_installed_launcher_runs_in_app_dir_without_capturing_raw_streams(self) -> None:
+    def test_installed_launcher_runs_in_app_dir_without_capturing_raw_streams(
+        self,
+    ) -> None:
         app = self.stage / kobo.APP
-        app.write_text("#!/bin/sh\necho output\necho diagnostic >&2\necho ran > launched\n")
+        app.write_text(
+            "#!/bin/sh\necho output\necho diagnostic >&2\necho ran > launched\n"
+        )
         app.chmod(0o755)
         launcher = self.stage / kobo.LAUNCHER
         launcher.write_bytes((kobo.ROOT / "tools/kobo/launch.sh").read_bytes())

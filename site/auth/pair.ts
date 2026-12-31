@@ -8,7 +8,8 @@ interface PairingPage {
 
 function pairingPage(): PairingPage {
   return {
-    location, history,
+    location,
+    history,
     status: document.querySelector("#status")!,
     form: document.querySelector("form")!,
     pairing: document.querySelector<HTMLInputElement>('input[name="pairing"]')!,
@@ -17,7 +18,7 @@ function pairingPage(): PairingPage {
 
 // Keep the pairing code out of request URLs and remove it before navigation.
 export function startPairing(relayOrigin: string, page = pairingPage()) {
-  const {location, history, status, form, pairing} = page;
+  const { location, history, status, form, pairing } = page;
   const code = location.hash.slice(1);
   if (location.hash) history.replaceState(null, "", location.pathname);
   if (!/^[0-9A-HJKMNP-TV-Z]{5}-?[0-9A-HJKMNP-TV-Z]{5}$/i.test(code)) {

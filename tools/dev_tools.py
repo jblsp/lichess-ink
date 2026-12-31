@@ -19,8 +19,19 @@ def build_icon(source: Path, work: Path, icon: Path) -> None:
         for scale, suffix in ((1, ""), (2, "@2x")):
             output = iconset / f"icon_{size}x{size}{suffix}.png"
             subprocess.run(
-                ["sips", "-s", "format", "png", "-Z", str(size * scale), source, "-o", output],
-                check=True, stdout=subprocess.DEVNULL,
+                [
+                    "sips",
+                    "-s",
+                    "format",
+                    "png",
+                    "-Z",
+                    str(size * scale),
+                    source,
+                    "-o",
+                    output,
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
             )
     result = work / icon.name
     subprocess.run(["iconutil", "-c", "icns", iconset, "-o", result], check=True)
@@ -51,7 +62,10 @@ def bundle(release: Path, assets: Path) -> Path:
         if not plist.is_file() or metadata != plist.read_bytes():
             (work / plist.name).write_bytes(metadata)
             (work / plist.name).replace(plist)
-        if not binary.is_file() or source.stat().st_mtime_ns > binary.stat().st_mtime_ns:
+        if (
+            not binary.is_file()
+            or source.stat().st_mtime_ns > binary.stat().st_mtime_ns
+        ):
             # Preserve APFS copy-on-write and never overwrite the running executable.
             subprocess.run(["cp", "-c", source, work / "ink-dev-tools"], check=True)
             (work / "ink-dev-tools").replace(binary)
@@ -61,8 +75,16 @@ def bundle(release: Path, assets: Path) -> Path:
 def main() -> None:
     mac = sys.platform == "darwin"
     engines.build("host")
-    subprocess.run(["cargo", "build", "--locked", "--release", "-p", "ink-dev-tools"], cwd=ROOT, check=True)
-    binary = ROOT / "target/release" / ("ink-dev-tools.exe" if os.name == "nt" else "ink-dev-tools")
+    subprocess.run(
+        ["cargo", "build", "--locked", "--release", "-p", "ink-dev-tools"],
+        cwd=ROOT,
+        check=True,
+    )
+    binary = (
+        ROOT
+        / "target/release"
+        / ("ink-dev-tools.exe" if os.name == "nt" else "ink-dev-tools")
+    )
     if mac:
         binary = bundle(ROOT / "target/release", ROOT / "app/dev-tools/assets")
     os.execv(binary, [str(binary), "--build"])

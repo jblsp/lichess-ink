@@ -30,10 +30,14 @@ def check_invalid(command: list[str]) -> None:
         else:
             env[KEY] = origin
         try:
-            subprocess.run(command, cwd=ROOT, env=env, check=True, capture_output=True, text=True)
+            subprocess.run(
+                command, cwd=ROOT, env=env, check=True, capture_output=True, text=True
+            )
         except subprocess.CalledProcessError as error:
             output = error.stdout + error.stderr
-            if KEY not in output or ("bare HTTPS" not in output and "through mise" not in output):
+            if KEY not in output or (
+                "bare HTTPS" not in output and "through mise" not in output
+            ):
                 sys.exit(f"Unexpected failure checking {origin!r}:\n{output}")
         else:
             sys.exit(f"{command} accepted invalid {KEY}={origin!r}")
@@ -44,7 +48,9 @@ def main() -> None:
     check_invalid(["node", "auth/origin.ts"])
     env = os.environ.copy()
     env.pop(KEY, None)
-    subprocess.run([*CHECK, "--no-default-features", "--lib"], cwd=ROOT, env=env, check=True)
+    subprocess.run(
+        [*CHECK, "--no-default-features", "--lib"], cwd=ROOT, env=env, check=True
+    )
 
     # Keep alternate origins out of the deployment staging directory.
     with TemporaryDirectory() as directory:
@@ -54,8 +60,12 @@ def main() -> None:
         for origin in (os.environ[KEY], "https://staging.example.org:8443"):
             env[KEY] = origin
             subprocess.run(APP, cwd=ROOT, env=env, check=True)
-            subprocess.run(["mise", "exec", "--", *build], cwd=ROOT, env=env, check=True)
-            if not any(origin in script.read_text() for script in root.glob("assets/*.js")):
+            subprocess.run(
+                ["mise", "exec", "--", *build], cwd=ROOT, env=env, check=True
+            )
+            if not any(
+                origin in script.read_text() for script in root.glob("assets/*.js")
+            ):
                 sys.exit("Pages staged an unexpected auth origin")
 
 

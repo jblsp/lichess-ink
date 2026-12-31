@@ -31,8 +31,12 @@ def cold_build(job: tuple[Path, str]) -> None:
         patch.object(engines, "CACHE", root / "cache"),
         patch.object(engines, "cache_key", return_value=target),
         patch.object(engines, "checkout", checkout),
-        patch.object(engines, "STOCKFISH_NET", ("net", hashlib.sha256(b"net").hexdigest())),
-        patch.object(engines.urllib.request, "urlopen", return_value=io.BytesIO(b"net")),
+        patch.object(
+            engines, "STOCKFISH_NET", ("net", hashlib.sha256(b"net").hexdigest())
+        ),
+        patch.object(
+            engines.urllib.request, "urlopen", return_value=io.BytesIO(b"net")
+        ),
         patch.dict(engines.BUILDERS, dict.fromkeys(engines.BINARIES, compile_engine)),
     ):
         engines.build(target)
@@ -43,7 +47,9 @@ class HostBuildTests(unittest.TestCase):
         with TemporaryDirectory() as temp:
             root = Path(temp)
             with multiprocessing.get_context("spawn").Pool(4) as pool:
-                pool.map(cold_build, [(root, target) for target in ("host", "kobo") * 2])
+                pool.map(
+                    cold_build, [(root, target) for target in ("host", "kobo") * 2]
+                )
             for target in ("host", "kobo"):
                 for name in engines.BINARIES.values():
                     self.assertEqual((root / target / name).read_bytes(), b"net")
@@ -95,9 +101,12 @@ class HostBuildTests(unittest.TestCase):
 
     def test_host_make_arch(self) -> None:
         for system, machine, expected in (
-            ("linux", "aarch64", "armv8"), ("linux", "ARM64", "armv8"),
-            ("darwin", "arm64", "apple-silicon"), ("darwin", "AARCH64", "apple-silicon"),
-            ("linux", "AMD64", "x86-64-modern"), ("darwin", "x86_64", "x86-64-modern"),
+            ("linux", "aarch64", "armv8"),
+            ("linux", "ARM64", "armv8"),
+            ("darwin", "arm64", "apple-silicon"),
+            ("darwin", "AARCH64", "apple-silicon"),
+            ("linux", "AMD64", "x86-64-modern"),
+            ("darwin", "x86_64", "x86-64-modern"),
             ("linux", "riscv64", "general-64"),
         ):
             with (
@@ -114,6 +123,7 @@ class HostBuildTests(unittest.TestCase):
                 engines.build_stockfish("host", Path("build"), Path("out"))
                 self.assertIn(f"ARCH={expected}", run.call_args.args[0])
                 self.assertEqual(
-                    "mac_target_flags=-mmacosx-version-min=11.0 -arch arm64" in run.call_args.args[0],
+                    "mac_target_flags=-mmacosx-version-min=11.0 -arch arm64"
+                    in run.call_args.args[0],
                     expected == "apple-silicon",
                 )
