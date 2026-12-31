@@ -2,12 +2,12 @@
 
 import argparse
 import os
-from pathlib import Path
 import shutil
 import struct
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 

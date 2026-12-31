@@ -1,10 +1,10 @@
 """Collect notices and corresponding source from the actual reader build."""
 
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import tomllib
+from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import engines

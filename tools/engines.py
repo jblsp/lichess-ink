@@ -196,14 +196,14 @@ def build_clockwork(target: str, build: Path, output: Path) -> None:
     objects: list[Path] = []
     objs = build / ".obj"
     objs.mkdir(exist_ok=True)
-    files = clockwork_sources(source) + ["gen/util/version.cpp"]
+    files = [*clockwork_sources(source), "gen/util/version.cpp"]
     for name in files:
         rel = name.removeprefix("gen/util/")
         object_path = objs / (rel.replace("/", "_") + ".o")
         objects.append(object_path)
         run(
-            compiler
-            + [
+            [
+                *compiler,
                 "-std=c++20",
                 "-O3",
                 "-DNDEBUG",
@@ -215,7 +215,7 @@ def build_clockwork(target: str, build: Path, output: Path) -> None:
             ],
             cwd=source,
         )
-    link = compiler + ["-std=c++20", "-O3"]
+    link = [*compiler, "-std=c++20", "-O3"]
     if target == "kobo":
         link.extend(["-static", "-s"])
     link.extend(["-o", str(output), *map(str, objects)])

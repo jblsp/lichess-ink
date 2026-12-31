@@ -2,16 +2,15 @@
 
 import json
 import os
-from pathlib import Path
 import struct
 import subprocess
-from tempfile import TemporaryDirectory
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from zipfile import ZipFile
 
 import kobo
-
 
 NOTICES = "Lichess Ink Clockwork Stockfish shakmaty"
 
@@ -198,7 +197,7 @@ class DeploymentTests(unittest.TestCase):
             name: (self.root / f"cargo-{name}", self.root / name)
             for name in kobo.BUILDS
         }
-        for paths in zip(*kobo.BUILDS.values()):
+        for paths in zip(*kobo.BUILDS.values(), strict=True):
             self.assertEqual(len(set(paths)), len(kobo.BUILDS))
         self.assertEqual(kobo.BUILDS["libra2"][1], kobo.STAGE)
 
@@ -212,9 +211,9 @@ class DeploymentTests(unittest.TestCase):
                 self.assertEqual(
                     args[0], Path("/rust/lib/rustlib/host/bin/rust-objcopy")
                 )
-                self.assertEqual(
-                    kwargs["env"]["LD_LIBRARY_PATH"], "/rust/lib:/existing"
-                )
+                env = kwargs["env"]
+                assert isinstance(env, dict)
+                self.assertEqual(env["LD_LIBRARY_PATH"], "/rust/lib:/existing")
                 self.assertEqual(args[1], "--strip-all")
                 if args[3].name == kobo.APP.name:
                     self.assertEqual(
@@ -331,6 +330,8 @@ class DeploymentTests(unittest.TestCase):
         self.assertFalse((directory / "previous.log").exists())
 
     def test_missing_eject_tool_reports_completed_copy(self) -> None:
-        with patch.dict(os.environ, PATH=str(self.root)):
-            with self.assertRaisesRegex(SystemExit, "Deployed .*Eject manually"):
-                kobo.eject(self.mount)
+        with (
+            patch.dict(os.environ, PATH=str(self.root)),
+            self.assertRaisesRegex(SystemExit, "Deployed .*Eject manually"),
+        ):
+            kobo.eject(self.mount)

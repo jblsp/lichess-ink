@@ -1,9 +1,9 @@
 """Exercise reader and sign-in page relay selection offline."""
 
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]

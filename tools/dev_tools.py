@@ -1,10 +1,10 @@
 """Launch Lichess Ink Developer Tools, packaged as an app on macOS."""
 
 import os
-from pathlib import Path
 import plistlib
 import subprocess
 import sys
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import engines
