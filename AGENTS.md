@@ -9,7 +9,7 @@ Read the `AGENTS.md` files along each affected path, from the root down, even wh
 - [App](app/AGENTS.md) covers Rust, Cargo, preview, readers, packaging and release.
 - [Auth](auth/AGENTS.md) covers the Cloudflare Worker, shared sign-in configuration and pairing protocol.
 - [Site](site/AGENTS.md) covers GitHub Pages, browser sign-in and the installer.
-- [Tools](tools/AGENTS.md) covers host automation and mise tasks.
+- [Tools](tools/AGENTS.md) covers project scripts, host automation and mise tasks.
 - Read [Git conventions](docs/git.md) before creating branches or commits.
 
 ## Shared agreements
@@ -18,6 +18,7 @@ Read the `AGENTS.md` files along each affected path, from the root down, even wh
 - Before starting and before handoff, trace the affected path end to end. Check callers, contracts, caches, cancellation, errors, dependencies, builds, tests and documentation as applicable.
 - Find the existing owner before adding code. Share repeated behavior, keep distinct policies separate and introduce abstractions only for concrete variations. Use focused modules and small interfaces. Keep large test suites beside the implementation. Remove obsolete paths and redundant state while preserving validation, recovery, accessibility and useful coverage.
 - Fix known bottlenecks before building on them. Among correct, reliable and maintainable designs, prioritize performance.
+- Prefer Python for new project scripts unless the runtime or integration requires another language. Keep host automation in `tools/` so Ruff and Pyright check it.
 - Keep the Cargo workspace, lockfile, mise tasks and build output at the root. Leave `.cargo-home/` and `target/` untracked. Use mise for versions and public tasks.
 - On a fresh checkout run `mise install` and `mise run setup-parity`. Format sources with `mise run fmt`. After changes run `mise run check` plus the checks for each affected component.
 
