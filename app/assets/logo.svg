@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Lichess Ink logo">
+  <path d="M10 8H96L118 30V120H10Z" fill="none" stroke="#000" stroke-width="3.8" stroke-linejoin="miter" stroke-miterlimit="4"/>
+  <path d="M96 8V30H118" fill="none" stroke="#000" stroke-width="3.8" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4"/>
+  <g transform="translate(21.22 20.84) scale(1.38)" fill="#000">
+    <path d="M36.78 6.56A26.9 26.9 0 1 0 51 50.58C45.51 56.67 39.38 54.62 29.91 53.96A21.1 21.1 0 1 1 35.62 12.24Z"/>
+    <path d="M33.4 8 45.8 2.4 44.3 11.2Q52.2 21.2 57.8 32C58.6 37.8 53.2 42.4 46 41.6 42.8 41.2 37.4 35 29.8 29 25.4 25.8 23.6 22.2 24.6 18 26.8 21.6 30.8 24.4 36.4 28L47.8 36.2C50.6 36.4 52.6 35 52.2 32.4Q46.8 22.2 39.6 13L40.6 8.4 35.4 11.4Z"/>
+  </g>
+</svg>

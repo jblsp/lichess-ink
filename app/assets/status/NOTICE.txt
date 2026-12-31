@@ -1,0 +1,24 @@
+Status text artwork attribution and source notice
+
+text.svg contains only 0-9, colon, A, M and P outlines from Noto Sans
+Regular version 2.015, weight 400, matching the navbar's source font.
+Copyright 2022 The Noto Project Authors
+(https://github.com/notofonts/latin-greek-cyrillic).
+Licensed under the SIL Open Font License 1.1. The license text is included
+in ../navigation/LICENSE-OFL-1.1.txt.
+
+Pinned source: lichess-org/lila commit
+bdedaa80093366c4d7ef8538893724b55ddbee24
+https://raw.githubusercontent.com/lichess-org/lila/bdedaa80093366c4d7ef8538893724b55ddbee24/public/font/noto-sans-latin.woff2
+Original WOFF2 SHA-256:
+086bfcad0e112af1c9ac0cdea1744dfb11dfdda61906ceee1b32439437096add
+
+Outlines were extracted with fontTools from the weight-400 instance,
+scaled uniformly to a 13-unit cap height on a 32-unit status design grid,
+centered in fixed digit advances and natural AM/PM advances, and converted
+to SVG contours. Coordinates are rounded to three decimal places.
+Battery digits reuse these same outlines at 82% size. No runtime font
+loading, host font lookup or full font file is required.
+
+Battery, Wi-Fi and cellular icons remain original Lichess Ink artwork.
+They are styled to complement the Lichess navbar, not taken from its font.

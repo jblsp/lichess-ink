@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>Lichess Ink Developer Tools</string>
+  <key>CFBundleExecutable</key>
+  <string>Lichess Ink Developer Tools</string>
+  <key>CFBundleIconFile</key>
+  <string>DevTools.icns</string>
+  <key>CFBundleIdentifier</key>
+  <string>org.lichess-ink.dev-tools</string>
+  <key>CFBundleName</key>
+  <string>Lichess Ink Developer Tools</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+</dict>
+</plist>

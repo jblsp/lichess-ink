@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Lichess Ink Linux and Windows icon">
+  <defs>
+    <linearGradient id="dbezel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#323438"/>
+      <stop offset="100%" stop-color="#191a1d"/>
+    </linearGradient>
+    <linearGradient id="depaper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f6f0"/>
+      <stop offset="100%" stop-color="#e5e3da"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="40" fill="url(#dbezel)"/>
+  <rect x="24" y="24" width="208" height="208" rx="26" fill="url(#depaper)"/>
+  <g transform="translate(46 46) scale(1.28125)">
+    <path d="M10 8H96L118 30V120H10Z" fill="#fcfbf7"/>
+    <path d="M96 8 118 30H96Z" fill="#dad8ce"/>
+    <path d="M10 8H96L118 30V120H10Z" fill="none" stroke="#141414" stroke-width="4.2" stroke-linejoin="miter" stroke-miterlimit="4"/>
+    <path d="M96 8V30H118" fill="none" stroke="#141414" stroke-width="4.2" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4"/>
+    <g transform="translate(21.22 20.84) scale(1.38)" fill="#141414">
+      <path d="M36.78 6.56A26.9 26.9 0 1 0 51 50.58C45.51 56.67 39.38 54.62 29.91 53.96A21.1 21.1 0 1 1 35.62 12.24Z"/>
+      <path d="M33.4 8 45.8 2.4 44.3 11.2Q52.2 21.2 57.8 32C58.6 37.8 53.2 42.4 46 41.6 42.8 41.2 37.4 35 29.8 29 25.4 25.8 23.6 22.2 24.6 18 26.8 21.6 30.8 24.4 36.4 28L47.8 36.2C50.6 36.4 52.6 35 52.2 32.4Q46.8 22.2 39.6 13L40.6 8.4 35.4 11.4Z"/>
+    </g>
+  </g>
+</svg>

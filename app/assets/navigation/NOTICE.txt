@@ -1,0 +1,73 @@
+Navigation artwork attribution and source notice
+
+Derived on 2026-12-27 from lichess-org/lila commit:
+bdedaa80093366c4d7ef8538893724b55ddbee24
+https://github.com/lichess-org/lila/tree/bdedaa80093366c4d7ef8538893724b55ddbee24
+
+left.svg: original Lichess Ink logo (../logo.svg) for Home; no upstream Lichess logo artwork.
+Labels in the navigation SVGs are paths from public/font/noto-sans-latin.woff2,
+Noto Sans version 2.015, Regular (400) and Bold (700). The SVGs scale the
+original 26-unit em and baseline of 58 by 112.5% about the strip centerline,
+for an effective em of 29.25 units. The *-bold.svg files contain only the
+selected text labels.
+right.svg uses the same Regular outlines at 24 units per em for the
+Sign in, Preferences and Quit labels, with original dividers.
+Copyright 2022 The Noto Project Authors
+(https://github.com/notofonts/latin-greek-cyrillic).
+License: SIL Open Font License 1.1; see LICENSE-OFL-1.1.txt.
+The bundled font's own copyright and license metadata identify OFL, even
+though lila's COPYING.md still lists an older Apache-2.0 Noto exception.
+Matching original license source:
+https://raw.githubusercontent.com/notofonts/latin-greek-cyrillic/NotoSans-v2.015/OFL.txt
+
+Font glyph paths were extracted with fontTools 4.69.1 SVGPathPen from the
+pinned WOFF2 font and converted to positioned SVG contours.
+
+Source URL and SHA-256 digest of the downloaded font:
+https://raw.githubusercontent.com/lichess-org/lila/bdedaa80093366c4d7ef8538893724b55ddbee24/public/font/noto-sans-latin.woff2
+086bfcad0e112af1c9ac0cdea1744dfb11dfdda61906ceee1b32439437096add
+
+account-text.ttf is the uncompressed TrueType version of that pinned Latin
+subset. It retains the upstream character map and Noto Sans Regular outlines
+for dynamic Lichess usernames and account dialog text.
+
+text-bold.ttf contains the letters in Lichess Ink, digits, plus, minus, period,
+hash, space and clipping ellipsis for About and evaluation scores. It uses the
+same pinned Noto Sans WOFF2 instantiated at Bold (700) with fontTools 4.69.1.
+
+players-medium.ttf contains the letters in White and Black and the clipping
+ellipsis. It is an unhinted subset of the same pinned Noto Sans WOFF2
+instantiated at Medium (500) with fontTools 4.69.1.
+
+url-text.ttf is a fontTools 4.69.1 subset of Noto Sans Mono Regular (400)
+from the pin of notofonts/latin-greek-cyrillic tag NotoSansMono-v2.015, commit
+2c06cdbe75ce8e1666e67d4cde87fc84c8b22ff3. It keeps the sign-in URL prefix,
+the pairing token alphabet and the clipping ellipsis. Same Noto copyright and
+SIL Open Font License 1.1 as above.
+Source release archive:
+https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSansMono-v2.015/NotoSansMono-v2.015.zip
+0ae8a469e7a4bcd2be9c340c3327c8caeb8455bc28d708a70ec3a7a824b8d455
+Extracted NotoSansMono/unhinted/ttf/NotoSansMono-Regular.ttf digest:
+b08581eed23b186c88738cebd46f40773650fbf8abc985d439a1642b6886af20
+
+profile.svg uses the account circle (U+E079) from the pinned Lichess icon font,
+scaled to match the navigation strip. analysis.svg uses the same font's
+ChasingArrows (U+E020), Target (U+E015), Gear (U+E005), X (U+E02A), Checkmark
+(U+E023) and PlusButton (U+E02D), scaled and positioned as SVG paths with
+fontTools 4.69.1:
+https://raw.githubusercontent.com/lichess-org/lila/bdedaa80093366c4d7ef8538893724b55ddbee24/public/font/lichess.woff2
+ChasingArrows retains the original arrowheads with thinner shafts to match the board controls.
+The annotation ring and arrow in analysis.svg are original artwork.
+The stop glyph in analysis.svg is derived from the same commit's
+public/images/buttons/pause.svg, scaled to the icon sheet and recolored for
+monochrome e-ink output.
+The upstream font credits Dave Gandy, GitHub, Webalys, Zurb, Daniel Bruce,
+Shapemade, Sergey Shmidt and the Lichess authors. The accompanying OFL, MIT,
+CC BY 3.0 and AGPLv3+ license texts preserve that font collection's notices.
+
+motifs.svg contains the analysis-board motif glyphs (pin, undefended,
+checkable, trapped) from the Lichess chessground package, pinned to the
+upstream glyph shapes in https://github.com/lichess-org/chessground
+(src/glyph.ts, analysisGlyphs). chessground is licensed GPL-3.0-or-later,
+matching this project's GPL-3.0-or-later license. The grayscale app maps the
+original Lichess fills to their luminance and keeps the white symbols.

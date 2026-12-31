@@ -1,0 +1,14 @@
+[branch]
+conventional_branch = true
+require_description_grammar = true
+allow_branch_types = ["feat", "fix", "refactor", "perf", "test", "docs", "chore"]
+
+[commit]
+conventional_commits = true
+allow_commit_types = ["feat", "fix", "refactor", "perf", "test", "docs", "chore", "build", "ci", "style", "revert"]
+allow_merge_commits = true
+allow_revert_commits = false
+allow_fixup_commits = false
+allow_empty_commits = false
+subject_min_length = 0
+subject_max_length = 0

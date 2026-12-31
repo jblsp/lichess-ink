@@ -1,0 +1,25 @@
+name: Draft reader release
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      - run: mise run setup-arm
+      - run: mise run package-release
+      - name: Attach both archives to a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --notes "ARMv7 reader build. Download lichess-ink-source.zip for matching source and build instructions in docs/reader-release.md." \
+            target/reader-release/lichess-ink-generic-linux-armv7.zip target/reader-release/lichess-ink-source.zip

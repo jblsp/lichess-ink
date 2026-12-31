@@ -1,0 +1,139 @@
+[tools]
+rust = "1.101.0"
+node = "26.15.1"
+python = "3.15.3"
+zig = "0.17.1"
+
+[env]
+LICHESS_INK_AUTH_ORIGIN = "{{ env.LICHESS_INK_AUTH_ORIGIN | default(value='https://lichess-ink-auth.jblsp.workers.dev') }}"
+CARGO_HOME = "{{config_root}}/.cargo-home"
+
+[vars]
+site_port = "5173"
+auth_port = "8787"
+
+[tasks.dev-tool]
+description = "Launch Lichess Ink Developer Tools"
+run = "python tools/dev_tools.py"
+
+[tasks.dev-site]
+description = "Serve the site with Vite and point sign-in at the local Worker"
+env.LICHESS_INK_AUTH_ORIGIN = "https://127.0.0.1:{{vars.auth_port}}"
+run = "npm run dev --prefix site -- --host 127.0.0.1 --port {{vars.site_port}} --strictPort"
+
+[tasks.dev-auth]
+description = "Serve the local HTTPS auth Worker for the Vite site"
+dir = "auth"
+run = """
+npx wrangler dev --ip 127.0.0.1 --port {{vars.auth_port}} --local-protocol https \
+  --var PAGE_ORIGIN:http://127.0.0.1:{{vars.site_port}} \
+  --var RELAY_ORIGIN:https://127.0.0.1:{{vars.auth_port}}
+"""
+
+[tasks.rebuild]
+hide = true
+run = "cargo build --locked --release -p lichess-ink --features preview,development --bin ink-preview"
+
+[tasks.test]
+run = "cargo test --workspace --all-features"
+
+[tasks.check]
+run = [
+    "python -B -m unittest discover -s tools",
+    "cargo fmt --all --check",
+    "cargo test --locked --lib --no-default-features",
+    "cargo check --locked --lib --no-default-features --features color",
+    "cargo clippy --workspace --locked --all-features --all-targets -- -D warnings",
+    "cargo test --workspace --locked --all-features",
+    "cargo run --locked --offline --example parity",
+]
+
+[tasks.check-all]
+description = "Run all host checks, isolated ARM checks and long parity without packaging"
+run = [
+    { task = "check" },
+    "cargo test --locked --lib --no-default-features --features color",
+    { task = "check-arm" },
+    { task = "check-targets" },
+    { task = "test-auth" },
+    { task = "test-site" },
+    { task = "check-auth-origin" },
+    { task = "build-site" },
+    { task = "parity-long" },
+]
+
+[tasks.bench]
+run = "cargo run --locked --release --example bench --features development"
+
+[tasks.build-engines]
+description = "Build pinned Clockwork and Stockfish 19 SmallNet binaries"
+run = "python tools/engines.py build --target all"
+
+[tasks.setup-parity]
+run = "npm ci --ignore-scripts --no-audit --no-fund --prefix tools/parity"
+
+[tasks.parity]
+run = "cargo run --locked --example parity"
+
+[tasks.check-arm]
+run = [
+    "cargo check --locked --lib --no-default-features --target armv7-unknown-linux-musleabihf",
+    "cargo check --locked --lib --no-default-features --target armv7-unknown-linux-musleabihf --features color",
+]
+
+[tasks.parity-long]
+run = "cargo run --locked --offline --example parity -- --long"
+
+[tasks.check-targets]
+description = "Check ARM device binaries and run host tests without development features"
+run = "python -B tools/kobo.py check"
+
+[tasks.verify-packages]
+description = "Link and inspect both ARM development packages without deploying"
+run = "python -B tools/kobo.py verify"
+
+[tasks.build-kobo]
+description = "Build the standalone Kobo Libra 2 app into target/kobo (requires setup-arm)"
+run = "python tools/kobo.py build libra2"
+
+[tasks.build-generic-linux]
+description = "Build all reader features into target/generic-linux (guarded ARMv7 Kobo adapter)"
+run = "python tools/kobo.py build generic-linux"
+
+[tasks.deploy-kobo]
+description = "Build and deploy to a Kobo connected over USB (or set KOBO_MOUNT)"
+depends = ["build-kobo"]
+run = "python tools/kobo.py deploy"
+
+[tasks.setup-arm]
+run = "rustup target add armv7-unknown-linux-musleabihf"
+
+
+[tasks.setup-auth]
+run = "npm ci --ignore-scripts --no-audit --no-fund --prefix auth"
+
+[tasks.test-auth]
+run = "npm test --prefix auth"
+
+[tasks.deploy-auth]
+dir = "auth"
+run = [
+    "node origin.mjs",
+    'npx wrangler deploy --var "RELAY_ORIGIN:$LICHESS_INK_AUTH_ORIGIN"',
+]
+
+[tasks.setup-site]
+run = "npm ci --ignore-scripts --no-audit --no-fund --prefix site"
+
+[tasks.test-site]
+run = "npm test --prefix site"
+
+[tasks.build-site]
+run = "npm run build --prefix site"
+
+[tasks.check-auth-origin]
+run = "python tools/check_auth_origin.py"
+
+[tasks.package-release]
+description = "Build the generic ARM release ZIP and matching source ZIP"
+run = "python -B tools/kobo.py release"

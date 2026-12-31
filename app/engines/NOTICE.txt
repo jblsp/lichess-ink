@@ -1,0 +1,32 @@
+Bundled chess engines
+=====================
+
+Lichess Ink packages two local UCI chess engines and uses these licenses:
+
+- Clockwork
+  Upstream: https://github.com/official-clockwork/Clockwork
+  Commit: a18f9585c7765c9b56716099de096a7978d2d1f8
+  Dependency lps: https://github.com/87flowers/lps
+                  392ee574034b89739928de528e41ed4cab9482e8
+  License: GNU Affero General Public License v3.0
+           (app/engines/LICENSE-AGPL-3.0.txt)
+  Local change: app/engines/patches/clockwork-armv7.patch adds a portable
+  low-128-bit integer fallback for 32-bit ARMv7 (where __int128 is
+  unavailable) and removes unused x86 intrinsic includes.
+
+- Stockfish 19 SmallNet (sscg13 size-optimized NNUE)
+  Upstream: https://github.com/official-stockfish/Stockfish
+  Commit: edb0d9db6731067ec50ce619ff372b463bc4dd5d
+  License: GNU General Public License v3.0 (see upstream Copying.txt and
+           repository LICENSE)
+  Patch source: lichess-org/stockfish-web
+                commit fd63ef45525e9f0af3d96a96a962127ca279439b
+                patches/sf_19_smallnet/0001-simple-mirrored-piece-square-features.patch
+                vendored as app/engines/patches/stockfish-19-smallnet.patch
+  Network: nn-61e7af4bb97d.nnue
+           SHA-256 61e7af4bb97d51eeeb25d322916f86513b5cd3a827ce189c98c6e31946f99e5b
+           https://tests.stockfishchess.org/api/nn/nn-61e7af4bb97d.nnue
+
+Source checkouts and builds are cached under target/engines and are not
+committed. tools/engines.py fetches the exact commits, applies the pinned
+patches, and verifies the Stockfish network hash.

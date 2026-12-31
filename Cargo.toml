@@ -1,0 +1,14 @@
+[workspace]
+members = ["app", "app/dev-tools", "app/dev-tools/protocol"]
+default-members = ["app"]
+resolver = "3"
+
+[profile.dev.package.lichess-ink]
+opt-level = 2
+
+[profile.reader]
+inherits = "release"
+
+# Shrink dependencies while keeping app rebuilds parallel.
+[profile.reader.package."*"]
+codegen-units = 1

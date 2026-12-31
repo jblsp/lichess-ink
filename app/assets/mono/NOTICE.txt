@@ -1,0 +1,4 @@
+Material glyphs by Thibault Duplessis and Colin M. Burnett.
+GPL version 2 or later, distributed here under GPL version 3 or later (see root LICENSE).
+https://github.com/lichess-org/lila/tree/afb84c4aa5a4133f671e19d6849b166e9284bd32/public/piece/mono
+https://github.com/lichess-org/lila/blob/afb84c4aa5a4133f671e19d6849b166e9284bd32/COPYING.md

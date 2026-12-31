@@ -1,0 +1,14 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "rust-errors",
+      "severity": "error",
+      "pattern": [
+        {
+          "regexp": "^(error(?:\\[E[0-9]+\\])?: .+|test .+ \\.\\.\\. FAILED|thread .+ panicked at .+|assertion .+ failed.*)$",
+          "message": 1
+        }
+      ]
+    }
+  ]
+}

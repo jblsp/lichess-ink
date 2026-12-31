@@ -1,0 +1,50 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'mise.toml'
+      - 'auth/origin.mjs'
+      - 'LICENSE'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: lichess-ink-pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      - run: mise run setup-site
+      - run: mise run test-site
+      - name: Build site
+        env:
+          LICHESS_INK_AUTH_ORIGIN: ${{ vars.LICHESS_INK_AUTH_ORIGIN }}
+        run: |
+          # GitHub expands an unset repository variable to an empty string.
+          if [ -z "$LICHESS_INK_AUTH_ORIGIN" ]; then unset LICHESS_INK_AUTH_ORIGIN; fi
+          mise run build-site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: target/pages
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: pages

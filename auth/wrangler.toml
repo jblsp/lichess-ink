@@ -1,0 +1,25 @@
+name = "lichess-ink-auth"
+main = "worker.mjs"
+compatibility_date = "2026-12-28"
+workers_dev = true
+preview_urls = false
+
+[vars]
+PAGE_ORIGIN = "https://lichess-ink.jblsp.com"
+CLIENT_ID = "lichess-ink.jblsp.com"
+
+[observability]
+enabled = false
+
+[[durable_objects.bindings]]
+name = "PAIRINGS"
+class_name = "Pairing"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pairing"]
+
+[[ratelimits]]
+name = "START_LIMIT"
+namespace_id = "1"
+simple = { limit = 20, period = 60 }
