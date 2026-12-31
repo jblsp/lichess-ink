@@ -19,7 +19,7 @@ Read the `AGENTS.md` files along each affected path, from the root down, even wh
 - Find the existing owner before adding code. Share repeated behavior, keep distinct policies separate and introduce abstractions only for concrete variations. Use focused modules and small interfaces. Keep large test suites beside the implementation. Remove obsolete paths and redundant state while preserving validation, recovery, accessibility and useful coverage.
 - Fix known bottlenecks before building on them. Among correct, reliable and maintainable designs, prioritize performance.
 - Keep the Cargo workspace, lockfile, mise tasks and build output at the root. Leave `.cargo-home/` and `target/` untracked. Use mise for versions and public tasks.
-- On a fresh checkout run `mise install` and `mise run setup-parity`. After changes run `mise run check` plus the checks for each affected component.
+- On a fresh checkout run `mise install` and `mise run setup-parity`. Format sources with `mise run fmt`. After changes run `mise run check` plus the checks for each affected component.
 
 ## Maintaining instructions
 
